@@ -18,11 +18,18 @@ import type {
 
 /**
  * A user-perceived character: a code point together with the combining marks, variation selectors,
- * zero-width non-joiners, emoji modifiers and tag characters attached to it, including zero-width
- * joiner emoji sequences;
- * or a pair of regional indicators, which is rendered as a flag.
+ * zero-width non-joiners, emoji modifiers, tag characters and Hangul vowel and final consonant jamo
+ * attached to it, including zero-width joiner emoji sequences; or a pair of regional indicators, which
+ * is rendered as a flag. A decomposed (NFD) Hangul syllable, as macOS writes it in file names, is an
+ * initial consonant followed by those jamo.
  */
-const graphemeRegex = /\p{Regional_Indicator}{2}|[\s\S][\p{M}\p{Emoji_Modifier}\u200C\u{E0020}-\u{E007F}]*(?:\u200D[\s\S][\p{M}\p{Emoji_Modifier}\u200C\u{E0020}-\u{E007F}]*)*/gu;
+const graphemeRegex = /\p{Regional_Indicator}{2}|[\s\S][\p{M}\p{Emoji_Modifier}\u200C\u{E0020}-\u{E007F}\u1160-\u11FF\u{D7B0}-\u{D7FF}]*(?:\u200D[\s\S][\p{M}\p{Emoji_Modifier}\u200C\u{E0020}-\u{E007F}\u1160-\u11FF\u{D7B0}-\u{D7FF}]*)*/gu;
+
+/**
+ * Hangul vowel and final consonant jamo. string-width counts each of them as a column, although they
+ * join the initial consonant before them into one full-width syllable.
+ */
+const hangulVowelOrFinalRegex = /[\u1160-\u11FF\u{D7B0}-\u{D7FF}]/u;
 
 /**
  * Printable ASCII, printable Latin-1, the IPA and spacing modifier letters, and the dashes, quotes and
@@ -88,8 +95,14 @@ const stripEscapes = (input: string): string => {
  */
 const zeroWidthFormatRegex = /[\u061C\u200B\u200C\u200E\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/gu;
 
+/**
+ * Like string-width, but measures zero-width format characters as zero columns and decomposed (NFD)
+ * Hangul syllables as the full-width syllables they are rendered as.
+ */
 const measureColumns = (input: string): number => {
-  return baseStringWidth(input.replace(zeroWidthFormatRegex, ''));
+  const visible = input.replace(zeroWidthFormatRegex, '');
+
+  return baseStringWidth(hangulVowelOrFinalRegex.test(visible) ? visible.normalize('NFC') : visible);
 };
 
 const graphemeCache = new Map<string, Grapheme>();
