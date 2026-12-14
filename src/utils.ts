@@ -18,10 +18,11 @@ import type {
 
 /**
  * A user-perceived character: a code point together with the combining marks, variation selectors,
- * emoji modifiers and tag characters attached to it, including zero-width joiner emoji sequences;
+ * zero-width non-joiners, emoji modifiers and tag characters attached to it, including zero-width
+ * joiner emoji sequences;
  * or a pair of regional indicators, which is rendered as a flag.
  */
-const graphemeRegex = /\p{Regional_Indicator}{2}|[\s\S][\p{M}\p{Emoji_Modifier}\u{E0020}-\u{E007F}]*(?:\u200D[\s\S][\p{M}\p{Emoji_Modifier}\u{E0020}-\u{E007F}]*)*/gu;
+const graphemeRegex = /\p{Regional_Indicator}{2}|[\s\S][\p{M}\p{Emoji_Modifier}\u200C\u{E0020}-\u{E007F}]*(?:\u200D[\s\S][\p{M}\p{Emoji_Modifier}\u200C\u{E0020}-\u{E007F}]*)*/gu;
 
 /**
  * Printable ASCII, printable Latin-1, the IPA and spacing modifier letters, and the dashes, quotes and
@@ -79,6 +80,18 @@ const stripEscapes = (input: string): string => {
   return escapeRegex.test(input) ? baseStripAnsi(input) : input;
 };
 
+/**
+ * Zero-width format characters: zero-width space and non-joiner, the directional marks and isolates, the
+ * Arabic letter mark, the word joiner and the byte order mark. They occupy no terminal column, but
+ * string-width 4 counts each of them as one, which misaligns Persian and Arabic text. The zero-width
+ * joiner is left alone because string-width measures joined emoji sequences as a whole.
+ */
+const zeroWidthFormatRegex = /[\u061C\u200B\u200C\u200E\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/gu;
+
+const measureColumns = (input: string): number => {
+  return baseStringWidth(input.replace(zeroWidthFormatRegex, ''));
+};
+
 const graphemeCache = new Map<string, Grapheme>();
 
 /**
@@ -96,7 +109,7 @@ const measureGrapheme = (value: string): Grapheme => {
     grapheme = {
       positions: countSlicePositions(value),
       value,
-      width: baseStringWidth(value),
+      width: measureColumns(value),
     };
 
     graphemeCache.set(value, grapheme);
@@ -216,7 +229,7 @@ export const stringWidth = (input: string): number => {
     return input.length;
   }
 
-  return baseStringWidth(removeHyperlinks(input));
+  return measureColumns(removeHyperlinks(input));
 };
 
 /**

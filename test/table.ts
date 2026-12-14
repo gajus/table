@@ -126,6 +126,19 @@ describe('drawTable', () => {
     });
   });
 
+  context('cell content containing zero-width format characters', () => {
+    // Persian "می‌خواهم" (ZWNJ) and a right-to-left mark before Arabic text: neither occupies a terminal column
+    it('measures a zero-width non-joiner and a right-to-left mark as zero columns', () => {
+      expectTable(table([['می\u200Cخواهم', 'a'], ['x', '\u200Fاب']]), `
+╔═════════╤════╗
+║ می\u200Cخواهم │ a  ║
+╟─────────┼────╢
+║ x       │ \u200Fاب ║
+╚═════════╧════╝
+`);
+    });
+  });
+
   context('cell content containing emoji', () => {
     it('wraps a header (#210)', () => {
       expectTable(table([['A', 'B']], {
