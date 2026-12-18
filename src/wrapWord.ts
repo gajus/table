@@ -14,6 +14,22 @@ const countColumns = (grapheme: Grapheme): number => {
 };
 
 /**
+ * Matches the longest line that ends at whitespace or at the end of the input, or else the longest line
+ * that ends with a break character. A line that ends with a break character needs at least one character
+ * before it, so it is only possible when the width is at least two columns.
+ */
+const createWrapExpression = (width: number): RegExp => {
+  // https://regex101.com/r/gY5kZ1/1
+  const whitespaceBreak = '(^.{1,' + String(width) + '}(\\s+|$))';
+
+  if (width < 2) {
+    return new RegExp(whitespaceBreak);
+  }
+
+  return new RegExp(whitespaceBreak + '|(^.{1,' + String(width - 1) + '}(\\\\|/|_|\\.|,|;|-))');
+};
+
+/**
  * Finds the line boundaries by matching the wrapping expression against one character per terminal
  * column, and reports each line length and the whitespace that follows it in slice-ansi positions.
  */
@@ -21,8 +37,7 @@ const calculateStringLengths = (input: string, size: number): Array<[Length:numb
   const graphemes = splitGraphemes(stripAnsi(input));
   const width = Math.max(size, 1);
 
-  // https://regex101.com/r/gY5kZ1/1
-  const re = new RegExp('(^.{1,' + String(width) + '}(\\s+|$))|(^.{1,' + String(Math.max(size - 1, 1)) + '}(\\\\|/|_|\\.|,|;|-))');
+  const re = createWrapExpression(width);
 
   // A single code unit stands for itself, so that whitespace, line terminators and break characters keep
   // their meaning in the wrapping expression; anything else becomes placeholder columns.
@@ -82,8 +97,7 @@ const calculateStringLengths = (input: string, size: number): Array<[Length:numb
 const calculateSingleColumnLengths = (input: string, size: number): Array<[Length:number, Offset: number]> => {
   const width = Math.max(size, 1);
 
-  // https://regex101.com/r/gY5kZ1/1
-  const re = new RegExp('(^.{1,' + String(width) + '}(\\s+|$))|(^.{1,' + String(Math.max(size - 1, 1)) + '}(\\\\|/|_|\\.|,|;|-))');
+  const re = createWrapExpression(width);
 
   let subject = input;
 
