@@ -99,6 +99,12 @@ describe('wrapWord', () => {
     });
   });
 
+  context('zero-width non-joiner', () => {
+    it('does not start a line with a zero-width non-joiner', () => {
+      expect(wrapWord('می\u200Cخواهم', 2)).to.deep.equal(['می\u200C', 'خو', 'اه', 'م']);
+    });
+  });
+
   context('wide characters', () => {
     it('wraps by display width', () => {
       expect(wrapWord('你好 世界 你好世界', 6)).to.deep.equal(['你好', '世界', '你好世', '界']);

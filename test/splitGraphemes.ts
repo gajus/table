@@ -68,6 +68,11 @@ describe('calculateSliceLength', () => {
     expect(calculateSliceLength('🧪aaaa', 5)).to.equal(4);
   });
 
+  it('keeps a zero-width non-joiner with the letter before it', () => {
+    // Persian "می‌خواهم": the ZWNJ is a grapheme extender, so a cut may not leave it at the start of a line
+    expect(calculateSliceLength('می\u200Cخواهم', 2)).to.equal(3);
+  });
+
   it('includes at least one grapheme', () => {
     expect(calculateSliceLength('🧪', 1)).to.equal(1);
     expect(calculateSliceLength('ab', 0)).to.equal(1);
