@@ -48,6 +48,18 @@ describe('splitGraphemes', () => {
     ]);
   });
 
+  it('keeps Indic conjuncts together', () => {
+    expect(splitGraphemes('क्षमा').map(({value}) => {
+      return value;
+    })).to.deep.equal(['क्ष', 'मा']);
+    expect(splitGraphemes('സ്ത്രീ').map(({value}) => {
+      return value;
+    })).to.deep.equal(['സ്ത്രീ']);
+    expect(splitGraphemes('స్త్రీ').map(({value}) => {
+      return value;
+    })).to.deep.equal(['స్త్రీ']);
+  });
+
   it('returns no graphemes for an empty string', () => {
     expect(splitGraphemes('')).to.deep.equal([]);
   });
