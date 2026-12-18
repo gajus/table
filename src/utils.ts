@@ -26,6 +26,73 @@ import type {
 const graphemeRegex = /\p{Regional_Indicator}{2}|[\s\S][\p{M}\p{Emoji_Modifier}\u200C\u{E0020}-\u{E007F}\u1160-\u11FF\u{D7B0}-\u{D7FF}]*(?:\u200D[\s\S][\p{M}\p{Emoji_Modifier}\u200C\u{E0020}-\u{E007F}\u1160-\u11FF\u{D7B0}-\u{D7FF}]*)*/gu;
 
 /**
+ * Indic_Conjunct_Break=Linker viramas. Unicode 15.1 joins the consonants on either side of one of
+ * these markers into one grapheme (GB9c). Intl.Segmenter applies that rule on current runtimes;
+ * merging adjacent fallback segments also covers older ICU versions and runtimes without Segmenter.
+ */
+const indicLinkerRegex = /[\u094D\u09CD\u0ACD\u0B4D\u0C4D\u0D4D]/u;
+
+const leadingLetterRegex = /^\p{L}/u;
+
+type GraphemeSegment = {
+  readonly segment: string,
+};
+
+type GraphemeSegmenter = {
+  segment: (subject: string) => Iterable<GraphemeSegment>,
+};
+
+type GraphemeSegmenterConstructor = new (
+  locales?: string | readonly string[],
+  options?: {readonly granularity: 'grapheme', },
+) => GraphemeSegmenter;
+
+const Segmenter = (Intl as unknown as {readonly Segmenter?: GraphemeSegmenterConstructor, }).Segmenter;
+
+const graphemeSegmenter = typeof Segmenter === 'function' ? new Segmenter(undefined, {granularity: 'grapheme'}) : null;
+
+const legacyGraphemeSegments = function *(subject: string): Generator<string> {
+  // A copy, so that this loop has its own lastIndex.
+  const regex = new RegExp(graphemeRegex);
+
+  for (let match = regex.exec(subject); match; match = regex.exec(subject)) {
+    yield match[0];
+  }
+};
+
+const segmenterGraphemeSegments = function *(segmenter: GraphemeSegmenter, subject: string): Generator<string> {
+  for (const {segment} of segmenter.segment(subject)) {
+    yield segment;
+  }
+};
+
+const mergeIndicConjuncts = function *(segments: Iterable<string>): Generator<string> {
+  let pending: string | undefined;
+
+  for (const segment of segments) {
+    if (pending !== undefined && indicLinkerRegex.test(pending.slice(-1)) && leadingLetterRegex.test(segment)) {
+      pending += segment;
+    } else {
+      if (pending !== undefined) {
+        yield pending;
+      }
+
+      pending = segment;
+    }
+  }
+
+  if (pending !== undefined) {
+    yield pending;
+  }
+};
+
+const graphemeSegments = function *(subject: string): Generator<string> {
+  const segments = graphemeSegmenter === null ? legacyGraphemeSegments(subject) : segmenterGraphemeSegments(graphemeSegmenter, subject);
+
+  yield* mergeIndicConjuncts(segments);
+};
+
+/**
  * Hangul vowel and final consonant jamo. string-width counts each of them as a column, although they
  * join the initial consonant before them into one full-width syllable.
  */
@@ -149,7 +216,7 @@ export const splitGraphemes = (subject: string): Grapheme[] => {
     });
   }
 
-  return (subject.match(graphemeRegex) ?? []).map(measureGrapheme);
+  return Array.from(graphemeSegments(subject), measureGrapheme);
 };
 
 /**
@@ -166,14 +233,11 @@ export const calculateSliceLength = (subject: string, maximumWidth: number): num
     return Math.min(subject.length, maximumWidth);
   }
 
-  // A copy, so that this loop has its own lastIndex.
-  const regex = new RegExp(graphemeRegex);
-
   let width = 0;
   let positions = 0;
 
-  for (let match = regex.exec(subject); match; match = regex.exec(subject)) {
-    const grapheme = measureGrapheme(match[0]);
+  for (const segment of graphemeSegments(subject)) {
+    const grapheme = measureGrapheme(segment);
 
     if (positions > 0 && width + grapheme.width > maximumWidth) {
       break;

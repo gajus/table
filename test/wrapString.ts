@@ -65,6 +65,18 @@ describe('wrapString', () => {
       expect(wrapString('👨\u200D👩\u200D👧👨\u200D👩\u200D👧', 3)).to.deep.equal(['👨\u200D👩\u200D👧', '👨\u200D👩\u200D👧']);
     });
   });
+  context('subject contains Indic conjuncts', () => {
+    it('keeps conjuncts together when wrapping', () => {
+      expect(wrapString('एक लंबा वाक्य जिसमें प्रतिस्पर्धात्मक शब्द है', 8)).to.deep.equal([
+        'एक लंबा ',
+        'वाक्य जि',
+        'समें प्र',
+        'तिस्प',
+        'र्धात्मक',
+        'शब्द है',
+      ]);
+    });
+  });
   context('subject contains wide characters', () => {
     it('does not split a wide character', () => {
       expect(wrapString('你好世界', 3)).to.deep.equal(['你', '好', '世', '界']);
