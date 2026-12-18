@@ -50,6 +50,15 @@ describe('wrapWord', () => {
       expect(wrapWord(stringToRed('aaa;bbb'), 5)).to.deep.equal(arrayToRed(['aaa;', 'bbb']));
     });
   });
+  context('a special character in a container one column wide', () => {
+    it('does not exceed the container width', () => {
+      expect(wrapWord('a-b', 1)).to.deep.equal(['a', '-', 'b']);
+      expect(wrapWord('a/b_c', 1)).to.deep.equal(['a', '/', 'b', '_', 'c']);
+      expect(wrapWord('é-b', 1)).to.deep.equal(['é', '-', 'b']);
+
+      expect(wrapWord(stringToRed('a-b'), 1)).to.deep.equal(arrayToRed(['a', '-', 'b']));
+    });
+  });
   context('a special character after the length of a container', () => {
     it('does not include special character', () => {
       expect(wrapWord('aa-bbbbb-cccc', 5)).to.deep.equal(['aa-', 'bbbbb', '-cccc']);
