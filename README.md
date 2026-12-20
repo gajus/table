@@ -687,6 +687,40 @@ console.log(table(data, config));
 ╚═══════════════════════════╧════════════╧══════════╧═══════════╧══════════════╝
 ```
 
+To center a header cell without changing the rest of its column, add a `spanningCells` entry with `colSpan: 1` and its own `alignment`. The entry applies only to that cell, so the numeric cells below still use the column's right alignment.
+
+```js
+const {table} = require('table');
+
+const data = [
+  ['Qty', 'Item'],
+  ['2', 'Apples'],
+  ['12', 'Pears'],
+];
+
+const config = {
+  columns: [
+    { alignment: 'right', width: 7 },
+    { alignment: 'left' },
+  ],
+  spanningCells: [
+    { col: 0, row: 0, colSpan: 1, alignment: 'center' },
+  ],
+};
+
+console.log(table(data, config));
+```
+
+```
+╔═════════╤════════╗
+║   Qty   │ Item   ║
+╟─────────┼────────╢
+║       2 │ Apples ║
+╟─────────┼────────╢
+║      12 │ Pears  ║
+╚═════════╧════════╝
+```
+
 
 <a name="user-content-table-api-createstream"></a>
 <a name="table-api-createstream"></a>
