@@ -5,7 +5,7 @@ import {
   createSpanningCellManager,
 } from './spanningCellManager';
 import type {
-  ColumnUserConfig, Indexable,
+  ColumnUserConfig, DrawHorizontalLine, Indexable,
   SpanningCellConfig,
   TableUserConfig,
 } from './types/api';
@@ -63,9 +63,15 @@ export const makeTableConfig = (rows: Row[], config: TableUserConfig = {}, injec
   const drawVerticalLine = config.drawVerticalLine ?? (() => {
     return true;
   });
-  const drawHorizontalLine = config.drawHorizontalLine ?? (() => {
-    return true;
-  });
+
+  // Row spans must only reserve space for borders that will be drawn.
+  const drawHorizontalLine: DrawHorizontalLine = (index, size) => {
+    if (config.singleLine && index > 0 && index < size) {
+      return false;
+    }
+
+    return config.drawHorizontalLine?.(index, size) ?? true;
+  };
 
   return {
     ...config,

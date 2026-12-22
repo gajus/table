@@ -12,6 +12,26 @@ import {
 } from './utils';
 
 describe('spanningCells', () => {
+  it('keeps every line of a row span when singleLine hides the separator', () => {
+    const result = table([
+      ['A\nB\nC', '1'],
+      ['', '2'],
+    ], {
+      singleLine: true,
+      spanningCells: [{col: 0,
+        row: 0,
+        rowSpan: 2}],
+    });
+
+    expectTable(result, `
+╔═══╤═══╗
+║ A │ 1 ║
+║ B │ 2 ║
+║ C │   ║
+╚═══╧═══╝
+`);
+  });
+
   it('uses single-column spanning cell content to size the column', () => {
     const result = table([
       ['Heading', 'Value'],
