@@ -14,6 +14,10 @@ const inRange = (start: number, end: number, value: number) => {
 };
 
 export const validateSpanningCellConfig = (rows: Row[], configs: SpanningCellConfig[]): void => {
+  if (configs.length === 0) {
+    return;
+  }
+
   const [nRow, nCol] = [rows.length, rows[0].length];
 
   configs.forEach((config, configIndex) => {

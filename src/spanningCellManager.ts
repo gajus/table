@@ -129,6 +129,10 @@ export const createSpanningCellManager = (parameters: SpanningCellParameters): S
   let rowIndexMapping: number[] = [];
 
   return {getContainingRange: (cell, options) => {
+    if (ranges.length === 0) {
+      return undefined;
+    }
+
     const originalRow = options?.mapped ? rowIndexMapping[cell.row] : cell.row;
 
     const range = findRangeConfig({...cell,
@@ -149,6 +153,10 @@ export const createSpanningCellManager = (parameters: SpanningCellParameters): S
     return rangeCache[hash];
   },
   inSameRange: (cell1, cell2) => {
+    if (ranges.length === 0) {
+      return false;
+    }
+
     return inSameRange(cell1, cell2, ranges);
   },
   rowHeights,

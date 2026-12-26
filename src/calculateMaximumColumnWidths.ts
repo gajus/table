@@ -24,6 +24,12 @@ export const calculateMaximumColumnWidths = (rows: Row[], spanningCellConfigs: S
 
   rows.forEach((row, rowIndex) => {
     row.forEach((cell, cellIndex) => {
+      if (rangeCoordinates.length === 0) {
+        columnWidths[cellIndex] = Math.max(columnWidths[cellIndex], calculateMaximumCellWidth(cell));
+
+        return;
+      }
+
       const range = rangeCoordinates.find((rangeCoordinate) => {
         return isCellInRange({col: cellIndex,
           row: rowIndex}, rangeCoordinate);
