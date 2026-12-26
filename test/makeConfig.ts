@@ -135,4 +135,36 @@ describe('makeConfig', () => {
       });
     });
   });
+
+  context('optional settings that are explicitly undefined', () => {
+    it('keeps the defaults of column settings', () => {
+      const [column] = makeTableConfig(rows, {
+        columns: [{alignment: undefined,
+          paddingLeft: undefined,
+          paddingRight: undefined,
+          truncate: undefined,
+          verticalAlignment: undefined,
+          width: undefined,
+          wrapWord: undefined}],
+      }).columns;
+
+      expect(column).to.deep.equal(makeTableConfig(rows).columns[0]);
+    });
+
+    it('keeps the defaults of columnDefault settings', () => {
+      const config = makeTableConfig(rows, {
+        columnDefault: {paddingLeft: undefined,
+          truncate: undefined,
+          width: undefined},
+      });
+
+      expect(config.columns).to.deep.equal(makeTableConfig(rows).columns);
+    });
+
+    it('keeps the default border characters', () => {
+      const config = makeTableConfig(rows, {border: {topBody: undefined}});
+
+      expect(config.border).to.deep.equal(makeTableConfig(rows).border);
+    });
+  });
 });

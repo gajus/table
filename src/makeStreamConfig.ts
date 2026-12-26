@@ -8,7 +8,7 @@ import type {
   StreamConfig,
 } from './types/internal';
 import {
-  makeBorderConfig,
+  makeBorderConfig, omitUndefined,
 } from './utils';
 import {
   validateConfig,
@@ -29,8 +29,8 @@ const makeColumnsConfig = (columnCount: number,
       truncate: Number.POSITIVE_INFINITY,
       verticalAlignment: 'top',
       wrapWord: false,
-      ...columnDefault,
-      ...columns[index],
+      ...omitUndefined(columnDefault),
+      ...omitUndefined(columns[index]),
     };
   });
 };
