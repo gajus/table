@@ -13,7 +13,7 @@ import type {
   ColumnConfig, Row, TableConfig,
 } from './types/internal';
 import {
-  makeBorderConfig,
+  makeBorderConfig, omitUndefined,
 } from './utils';
 import {
   validateConfig,
@@ -41,8 +41,8 @@ const makeColumnsConfig = (rows: Row[],
       verticalAlignment: 'top',
       width: columnWidths[columnIndex],
       wrapWord: false,
-      ...columnDefault,
-      ...columns?.[columnIndex],
+      ...omitUndefined(columnDefault),
+      ...omitUndefined(columns?.[columnIndex]),
     };
   });
 };

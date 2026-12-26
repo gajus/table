@@ -419,6 +419,24 @@ export const splitAnsi = (input: string): string[] => {
 };
 
 /**
+ * Copies an object without the properties whose value is undefined. Spreading an optional setting that
+ * is explicitly undefined over a default would otherwise replace the default with undefined.
+ *
+ * @internal
+ */
+export const omitUndefined = <T extends object>(input?: T): T => {
+  const output: Record<string, unknown> = {};
+
+  for (const [key, value] of Object.entries(input ?? {})) {
+    if (value !== undefined) {
+      output[key] = value;
+    }
+  }
+
+  return output as T;
+};
+
+/**
  * Merges user provided border characters with the default border ("honeywell") characters.
  *
  * @internal
@@ -426,7 +444,7 @@ export const splitAnsi = (input: string): string[] => {
 export const makeBorderConfig = (border: BorderUserConfig | undefined): BorderConfig => {
   return {
     ...getBorderCharacters('honeywell'),
-    ...border,
+    ...omitUndefined(border),
   };
 };
 

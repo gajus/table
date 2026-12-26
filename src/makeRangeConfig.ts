@@ -5,7 +5,7 @@ import type {
   ColumnConfig, RangeConfig,
 } from './types/internal';
 import {
-  calculateRangeCoordinate,
+  calculateRangeCoordinate, omitUndefined,
 } from './utils';
 
 export const makeRangeConfig = (spanningCellConfig: SpanningCellConfig, columnsConfig: ColumnConfig[]): RangeConfig => {
@@ -13,7 +13,7 @@ export const makeRangeConfig = (spanningCellConfig: SpanningCellConfig, columnsC
 
   const cellConfig: Required<CellUserConfig> = {
     ...columnsConfig[topLeft.col],
-    ...spanningCellConfig,
+    ...omitUndefined(spanningCellConfig),
     paddingRight:
       spanningCellConfig.paddingRight ??
       columnsConfig[bottomRight.col].paddingRight,
