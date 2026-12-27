@@ -17,6 +17,14 @@ export const makeRangeConfig = (spanningCellConfig: SpanningCellConfig, columnsC
     paddingRight:
       spanningCellConfig.paddingRight ??
       columnsConfig[bottomRight.col].paddingRight,
+    // A cell that spans several columns (the header spans all of them) is as
+    // wide as those columns together, so unless it sets its own truncate
+    // value it is truncated to the sum of theirs, not the first column's.
+    truncate:
+      spanningCellConfig.truncate ??
+      columnsConfig.slice(topLeft.col, bottomRight.col + 1).reduce((total, column) => {
+        return total + (column.truncate ?? Number.POSITIVE_INFINITY);
+      }, 0),
   };
 
   return {...cellConfig,

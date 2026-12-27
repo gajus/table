@@ -50,7 +50,7 @@ export const table = (data: ReadonlyArray<readonly unknown[]>, userConfig: Table
 
   const config = makeTableConfig(injectedRows, userConfig, injectedSpanningCellConfig);
 
-  rows = truncateTableData(injectedRows, extractTruncates(config));
+  rows = truncateTableData(injectedRows, extractTruncates(config), injectedSpanningCellConfig);
 
   const wrappedCells: WrappedCells = [];
   const rowHeights = calculateRowHeights(rows, config, wrappedCells);

@@ -1,4 +1,7 @@
 import type {
+  SpanningCellConfig,
+} from './types/api';
+import type {
   Row,
 } from './types/internal';
 import {
@@ -39,10 +42,24 @@ export const truncateString = (input: string, length: number): string => {
   return sliceAnsi(input, 0, positions) + omission;
 };
 
-export const truncateTableData = (rows: Row[], truncates: number[]): Row[] => {
-  return rows.map((cells) => {
+export const truncateTableData = (rows: Row[], truncates: number[], spanningCellConfigs: SpanningCellConfig[] = []): Row[] => {
+  return rows.map((cells, rowIndex) => {
     return cells.map((cell, cellIndex) => {
-      return truncateString(cell, truncates[cellIndex]);
+      // A cell that spans several columns (the header spans all of them) is
+      // as wide as those columns together, so it is truncated to the sum of
+      // their truncate values rather than the first column's alone. A column
+      // without a truncate value contributes Infinity, leaving it whole.
+      const spanningCell = spanningCellConfigs.find((config) => {
+        return config.row === rowIndex && config.col === cellIndex && (config.colSpan ?? 1) > 1;
+      });
+
+      const truncate = spanningCell
+        ? spanningCell.truncate ?? truncates.slice(cellIndex, cellIndex + (spanningCell.colSpan ?? 1)).reduce((total, value) => {
+          return total + value;
+        }, 0)
+        : truncates[cellIndex];
+
+      return truncateString(cell, truncate);
     });
   });
 };
