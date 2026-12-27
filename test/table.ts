@@ -166,6 +166,21 @@ describe('drawTable', () => {
   });
 
   context('truncate', () => {
+    it('does not truncate the header to the first column', () => {
+      expectTable(table([['abcdefghij', 'x']], {
+        columns: [{truncate: 5}, {}],
+        header: {
+          content: 'HEADERHEADER',
+        },
+      }), `
+╔════════════════╗
+║  HEADERHEADER  ║
+╟────────────┬───╢
+║ abcd…      │ x ║
+╚════════════╧═══╝
+`);
+    });
+
     it('closes the colour of truncated text before the border (#220)', () => {
       expectTable(table([[`${openRed}${'a'.repeat(20)}${closeRed}`]], {
         columns: [{truncate: 15,

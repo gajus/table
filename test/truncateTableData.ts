@@ -39,6 +39,24 @@ describe('truncateTableData', () => {
     });
   });
 
+  context('when a cell spans several columns', () => {
+    it('truncates it to the sum of the spanned columns', () => {
+      const rows = [['HEADERHEADER', ''], ['abcdefghij', 'x']];
+
+      expect(truncateTableData(rows, [5, Number.POSITIVE_INFINITY], [{col: 0,
+        colSpan: 2,
+        row: 0}])).to.deep.equal([
+        ['HEADERHEADER', ''],
+        ['abcd…', 'x']]);
+
+      expect(truncateTableData(rows, [5, 5], [{col: 0,
+        colSpan: 2,
+        row: 0}])).to.deep.equal([
+        ['HEADERHEA…', ''],
+        ['abcd…', 'x']]);
+    });
+  });
+
   context('when given text with ANSI escape codes', () => {
     it('closes the escape codes that it cuts through (#220)', () => {
       expect(truncateTableData([[stringToRed('a'.repeat(10))]], [5])).to.deep.equal([[`${openRed}aaaa${closeRed}…`]]);
