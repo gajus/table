@@ -76,6 +76,25 @@ describe('createStream', () => {
       Sinon.assert.calledWithExactly(stub.getCall(1), '\r\u001b[K|------|-----|-------|\n|    e | f   | g     |\n+------+-----+-------+');
     });
 
+    it('starts the row separator on a new line when there is no bottom border', () => {
+      const stream = createStream({
+        border: {
+          ...getBorderCharacters('void'),
+          joinBody: '-',
+        },
+        columnCount: 1,
+        columnDefault: {
+          width: 1,
+        },
+      });
+
+      stream.write(['a']);
+      stream.write(['b']);
+
+      Sinon.assert.calledWithExactly(stub.getCall(0), ' a');
+      Sinon.assert.calledWithExactly(stub.getCall(1), '\n---\n b');
+    });
+
     context('given custom drawVerticalLine', () => {
       it('use the callback to draw vertical lines', () => {
         const stream = createStream({
