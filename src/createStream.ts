@@ -85,12 +85,15 @@ const append = (row: Row, columnWidths: number[], config: StreamConfig) => {
 
   let output = '';
   const bottom = drawBorderBottom(columnWidths, config);
+  const join = drawBorderJoin(columnWidths, config);
 
   if (bottom !== '\n') {
     output = '\r\u001B[K';
+  } else if (join !== '\n') {
+    output = '\n';
   }
 
-  output += drawBorderJoin(columnWidths, config);
+  output += join;
   output += body;
   output += bottom;
 
