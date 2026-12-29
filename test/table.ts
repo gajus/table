@@ -139,6 +139,19 @@ describe('drawTable', () => {
     });
   });
 
+  it('aligns decomposed kana with precomposed kana and wraps between syllables', () => {
+    expectTable(table([['がパ'], ['か\u3099ハ\u309Ax']], {
+      columnDefault: {width: 4},
+    }), `
+╔══════╗
+║ がパ ║
+╟──────╢
+║ か\u3099ハ\u309A ║
+║ x    ║
+╚══════╝
+`);
+  });
+
   context('cell content containing emoji', () => {
     it('wraps a header (#210)', () => {
       expectTable(table([['A', 'B']], {

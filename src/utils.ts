@@ -92,15 +92,17 @@ const stripEscapes = (input: string): string => {
  * Arabic letter mark, the word joiner and the byte order mark. They occupy no terminal column, but
  * string-width 4 counts each of them as one, which misaligns Persian and Arabic text. The zero-width
  * joiner is left alone because string-width measures joined emoji sequences as a whole.
+ * The combining dakuten and handakuten (U+3099 and U+309A) also take no extra columns, but
+ * string-width 4 counts them as two each in decomposed Japanese text.
  */
-const zeroWidthFormatRegex = /[\u061C\u200B\u200C\u200E\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/gu;
+const zeroWidthRegex = /[\u3099\u309A\u061C\u200B\u200C\u200E\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/gu;
 
 /**
- * Like string-width, but measures zero-width format characters as zero columns and decomposed (NFD)
- * Hangul syllables as the full-width syllables they are rendered as.
+ * Ignore zero-width characters and measure decomposed (NFD) Hangul syllables as the full-width
+ * syllables they are rendered as.
  */
 const measureColumns = (input: string): number => {
-  const visible = input.replace(zeroWidthFormatRegex, '');
+  const visible = input.replace(zeroWidthRegex, '');
 
   return baseStringWidth(hangulVowelOrFinalRegex.test(visible) ? visible.normalize('NFC') : visible);
 };
