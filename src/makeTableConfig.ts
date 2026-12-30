@@ -54,7 +54,9 @@ const makeColumnsConfig = (rows: Row[],
 
 export const makeTableConfig = (rows: Row[], config: TableUserConfig = {}, injectedSpanningCellConfig?: SpanningCellConfig[]): TableConfig => {
   validateConfig('config.json', config);
-  validateSpanningCellConfig(rows, config.spanningCells ?? []);
+
+  const dataRows = injectedSpanningCellConfig && config.header ? rows.slice(1) : rows;
+  validateSpanningCellConfig(dataRows, config.spanningCells ?? []);
 
   const spanningCellConfigs = injectedSpanningCellConfig ?? config.spanningCells ?? [];
 
