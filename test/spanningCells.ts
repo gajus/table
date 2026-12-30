@@ -1,3 +1,6 @@
+import {
+  expect,
+} from 'chai';
 import type {
   CellUserConfig, ColumnUserConfig,
 } from '../src';
@@ -296,6 +299,78 @@ describe('spanningCells', () => {
 ║ npm, Inc.       │                      │                             │                                ║
 ╚═════════════════╧══════════════════════╧═════════════════════════════╧════════════════════════════════╝
 `);
+  });
+
+  describe('with header', () => {
+    it('throws when a spanning cell starts past the last data row', () => {
+      expect(() => {
+        table([
+          ['a', 'b'],
+          ['c', 'd'],
+        ], {
+          header: {content: 'H'},
+          spanningCells: [{col: 0,
+            colSpan: 2,
+            row: 2}],
+        });
+      }).to.throw('Some cells in config.spanningCells[0] are out of the table');
+    });
+
+    it('throws when a rowSpan extends past the last data row', () => {
+      expect(() => {
+        table([
+          ['a', 'b'],
+          ['L1\nL2\nL3', 'd'],
+        ], {
+          header: {content: 'H'},
+          spanningCells: [{col: 0,
+            row: 1,
+            rowSpan: 2,
+            verticalAlignment: 'bottom'}],
+        });
+      }).to.throw('Some cells in config.spanningCells[0] are out of the table');
+    });
+
+    it('reports the original spanningCells index when out of range with a header', () => {
+      expect(() => {
+        table([
+          ['a', 'b'],
+          ['c', 'd'],
+        ], {
+          header: {content: 'H'},
+          spanningCells: [
+            {col: 0,
+              colSpan: 2,
+              row: 0},
+            {col: 0,
+              row: 1,
+              rowSpan: 2},
+          ],
+        });
+      }).to.throw('Some cells in config.spanningCells[1] are out of the table');
+    });
+
+    it('renders valid spanning cells together with a header', () => {
+      const result = table([
+        ['a', 'b'],
+        ['c', 'd'],
+      ], {
+        header: {content: 'H'},
+        spanningCells: [{col: 0,
+          row: 0,
+          rowSpan: 2}],
+      });
+
+      expectTable(result, `
+╔═══════╗
+║   H   ║
+╟───┬───╢
+║ a │ b ║
+║   ├───╢
+║   │ d ║
+╚═══╧═══╝
+`);
+    });
   });
 });
 
