@@ -81,6 +81,12 @@ const countSlicePositions = (grapheme: string): number => {
 const escapeRegex = /[\u001B\u009B\u009D]/u;
 
 /**
+ * A complete style code other than a reset, such as the ones that chalk writes.
+ */
+// eslint-disable-next-line no-control-regex
+const styleRegex = /\u001B\[[1-9]\d*(?:;\d+)*m/gu;
+
+/**
  * Like strip-ansi, but returns a string without escape codes as it is.
  */
 const stripEscapes = (input: string): string => {
@@ -392,11 +398,8 @@ export const normalizeString = (input: string): string => {
 export const splitAnsi = (input: string): string[] => {
   const lines = input.split('\n');
 
-  // Lines of single-column text have no escape codes and are one slice-ansi position per character, so
-  // slicing the input gives back each line as it is.
-  if (lines.every((line) => {
-    return line === '' || testSingleColumn(line);
-  })) {
+  // Without escape codes, slicing the input gives back each line as it is.
+  if (!escapeRegex.test(input)) {
     return lines;
   }
 
@@ -405,14 +408,39 @@ export const splitAnsi = (input: string): string[] => {
     return calculateSliceLength(line, Number.POSITIVE_INFINITY);
   });
 
+  // Lines can only be sliced apart from the ones before them if every escape code is a complete style code.
+  // slice-ansi does not take a reset as the end of a style.
+  const separable = !escapeRegex.test(input.replace(styleRegex, ''));
   const result: string[] = [];
+  let source = separable ? '' : input;
   let startIndex = 0;
+  let nextCheck = 0;
 
-  lengths.forEach((length) => {
-    result.push(length === 0 ? '' : sliceAnsi(input, startIndex, startIndex + length));
+  lengths.forEach((length, index) => {
+    const line = lines[index];
+    const mayCloseStyles = separable && startIndex >= nextCheck && (startIndex === 0 || escapeRegex.test(line));
+
+    if (separable) {
+      source += index + 1 < lines.length ? line + '\n' : line;
+    }
+
+    result.push(length === 0 ? '' : sliceAnsi(source, startIndex, startIndex + length));
 
     // Plus 1 for the newline character itself
     startIndex += length + 1;
+
+    // If no style is open after this line, the next ones do not depend on the text so far. Slicing the
+    // whole input for every line would take quadratic time.
+    if (mayCloseStyles) {
+      if (baseSliceAnsi(source + 'x', startIndex) === 'x') {
+        source = '';
+        startIndex = 0;
+        nextCheck = 0;
+      } else {
+        // The check takes as long as slicing a line, so repeat it less often the longer a style stays open.
+        nextCheck = startIndex * 1.25;
+      }
+    }
   });
 
   return result;
