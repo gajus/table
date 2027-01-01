@@ -1,3 +1,6 @@
+import {
+  normalizeEscapeCodes,
+} from './normalizeEscapeCodes';
 import type {
   Row,
 } from './types/internal';
@@ -8,7 +11,7 @@ import {
 export const stringifyTableData = (rows: ReadonlyArray<readonly unknown[]>): Row[] => {
   return rows.map((cells) => {
     return cells.map((cell) => {
-      return normalizeString(String(cell));
+      return normalizeEscapeCodes(normalizeString(String(cell)));
     });
   });
 };

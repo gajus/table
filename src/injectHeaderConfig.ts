@@ -1,3 +1,6 @@
+import {
+  normalizeEscapeCodes,
+} from './normalizeEscapeCodes';
 import type {
   SpanningCellConfig,
   TableUserConfig,
@@ -28,7 +31,7 @@ export const injectHeaderConfig = (rows: Row[], config: TableUserConfig): [Row[]
       wrapWord: false,
       ...headerStyles});
 
-    adjustedRows.unshift([content, ...Array.from<string>({length: rows[0].length - 1}).fill('')]);
+    adjustedRows.unshift([normalizeEscapeCodes(content), ...Array.from<string>({length: rows[0].length - 1}).fill('')]);
   }
 
   return [adjustedRows,
