@@ -14,6 +14,10 @@ import {
 } from '../src/wrapWord';
 import {
   arrayToRed,
+  closeBold,
+  closeRed,
+  openBold,
+  openRed,
   stringToRed,
 } from './utils';
 
@@ -130,6 +134,36 @@ describe('wrapCell', () => {
           expect(wrapCell('aaa b\n c', 3, false)).to.deep.equal(['aaa', 'b', ' c']);
         });
       });
+    });
+  });
+
+  context('the string has many lines with their own style', () => {
+    it('splits them in linear time', () => {
+      const lines = new Array(1_000).fill(stringToRed('some log line of text here'));
+
+      expect(wrapCell(lines.join('\n'), 26, false)).to.deep.equal(lines);
+    });
+  });
+
+  context('some styles span lines and others do not', () => {
+    it('keeps the style of each line', () => {
+      const input = [
+        stringToRed('a'),
+        openBold + 'b',
+        openRed + 'c' + closeRed,
+        'd' + closeBold,
+        'e',
+        stringToRed('f'),
+      ].join('\n');
+
+      expect(wrapCell(input, 5, false)).to.deep.equal([
+        stringToRed('a'),
+        openBold + 'b' + closeBold,
+        openBold + openRed + 'c' + closeBold + closeRed,
+        openBold + 'd' + closeBold,
+        'e',
+        stringToRed('f'),
+      ]);
     });
   });
 });
