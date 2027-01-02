@@ -333,6 +333,44 @@ const slicePlain = (input: string, begin: number, end?: number): string => {
 };
 
 /**
+ * Like slice-ansi, but reads each escape code where it is. slice-ansi passes the index of a code point to
+ * `slice`, which counts an emoji as two, and so takes digits before an escape code for its number.
+ */
+const sliceCodePoints = (input: string, begin: number, end?: number): string => {
+  const codePoints = Array.from(input);
+
+  if (codePoints.length === input.length) {
+    return baseSliceAnsi(input, begin, end);
+  }
+
+  // slice-ansi only iterates over its input and calls this method.
+  const subject = {
+    [Symbol.iterator]: () => {
+      return codePoints.values();
+    },
+    slice: (from: number, to: number): string => {
+      return codePoints.slice(from, to).join('');
+    },
+  };
+
+  return baseSliceAnsi(subject as unknown as string, begin, end);
+};
+
+/**
+ * Each part of a string with hyperlinks starts with all the styles before it, so that they multiply
+ * whenever the result is sliced again. Keeps only the last one of equal styles once there are many of
+ * them. Fewer are left alone, because slice-ansi matches opening and closing styles by their number.
+ */
+const limitLeadingStyles = (input: string): string => {
+  // eslint-disable-next-line no-control-regex
+  return input.replace(/^(?:\u001B\[[\d;]*m){50,}/u, (styles) => {
+    const codes = styles.split('m').slice(0, -1);
+
+    return Array.from(new Set(codes.reverse())).reverse().join('m') + 'm';
+  });
+};
+
+/**
  * Like slice-ansi, but keeps terminal hyperlinks: each part of the result that belongs to a hyperlink is
  * wrapped in its own opening and closing sequences.
  *
@@ -350,7 +388,7 @@ export const sliceAnsi = (input: string, begin: number, end?: number): string =>
   }
 
   if (!containsHyperlink(input)) {
-    return baseSliceAnsi(input, begin, end);
+    return sliceCodePoints(input, begin, end);
   }
 
   const {plain, runs} = splitHyperlinks(input);
@@ -358,7 +396,7 @@ export const sliceAnsi = (input: string, begin: number, end?: number): string =>
   if (!runs.some(({link}) => {
     return link;
   })) {
-    return baseSliceAnsi(plain, begin, end);
+    return sliceCodePoints(plain, begin, end);
   }
 
   return runs.map(({end: runEnd, link, start}) => {
@@ -369,7 +407,7 @@ export const sliceAnsi = (input: string, begin: number, end?: number): string =>
       return '';
     }
 
-    const text = baseSliceAnsi(plain, from, to);
+    const text = limitLeadingStyles(sliceCodePoints(plain, from, to));
 
     return link ? link.open + text + link.close : text;
   }).join('');
